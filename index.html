@@ -84,6 +84,17 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;p
 .choice{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:14px;margin:0;cursor:pointer}
 .choice input{width:22px;height:22px;accent-color:var(--blue);flex:none}
 .choice:has(:checked){border-color:var(--blue);background:var(--mist)}
+.imei-help{display:flex;gap:14px;align-items:flex-start;background:var(--mist);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:16px 0 4px}
+.simcard{flex:none;width:86px;height:58px;border-radius:10px;background:#fff;border:2px solid var(--ink);position:relative}
+.simcard i{position:absolute;left:8px;top:8px;width:20px;height:16px;border:2px solid var(--blue);border-radius:3px;background:repeating-linear-gradient(90deg,var(--mist),var(--mist) 3px,#fff 3px,#fff 5px)}
+.simcard b{position:absolute;left:8px;right:6px;bottom:6px;font-size:8px;letter-spacing:.2px;color:var(--blue);font-weight:900}
+.imei-help p{margin:0;font-size:.95rem;color:var(--ink)}
+.imei-help strong{display:block;margin-bottom:2px}
+.imei-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.imei-row input{letter-spacing:.18em;text-align:center;font-weight:900;font-size:1.25rem}
+.imei-row .mid{align-self:center;margin-top:22px;font-weight:900;letter-spacing:.25em;color:#8aa0b5}
+.imei-preview{margin:8px 0 0;min-height:1.3em;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.imei-help{flex-direction:column}.imei-row{grid-template-columns:1fr}.imei-row .mid{display:none}}
 .qty{display:flex;gap:10px;align-items:center}.qty input{width:90px;text-align:center}.qty .btn{width:50px;height:50px;padding:0;font-size:1.5rem}
 .sims{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.sims svg{width:34px;height:45px}
 .bar{background:var(--ink);color:#fff;border-radius:16px;padding:14px 20px;display:flex;justify-content:space-between;font-weight:900;margin-top:16px}
@@ -226,10 +237,33 @@ footer a{color:#fff}
     <form class="step" data-s="1">
       <div class="shead"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5a7.5 7.5 0 0 1 15 0"/><path d="M12 16.5l4-5.5"/><circle cx="12" cy="16.5" r="1.3" fill="currentColor" stroke="none"/></svg></span><h3>Your package</h3></div>
       <div class="grid" id="plans"></div>
+      <div id="routerExtras">
       <label for="extra">Additional SIM cards (R49.99 each per month)</label>
-      <div class="qty"><button type="button" class="btn alt" id="less" aria-label="Remove a SIM card">-</button><input id="extra" type="number" min="0" step="1" value="0" required><button type="button" class="btn alt" id="more" aria-label="Add a SIM card">+</button></div>
+      <div class="qty"><button type="button" class="btn alt" id="less" aria-label="Remove a SIM card">-</button><input id="extra" type="number" min="0" step="1" value="0"><button type="button" class="btn alt" id="more" aria-label="Add a SIM card">+</button></div>
       <p>2 complimentary SIM cards are already included.</p>
       <div class="sims" id="sims" aria-hidden="true"></div>
+      </div>
+      <div id="existingFields" hidden>
+        <p>Activate an unlimited bundle on your current SIM card. It becomes active in 15 minutes from purchase. Vodacom, Cell C, Telkom and MTN only.</p>
+        <label>Network<select id="network">
+          <option value="">Select your network</option>
+          <option value="Vodacom">Vodacom</option>
+          <option value="Cell C">Cell C</option>
+          <option value="Telkom">Telkom</option>
+          <option value="MTN">MTN</option>
+        </select></label>
+        <div class="imei-help">
+          <div class="simcard" aria-hidden="true"><i></i><b>89012 ····· 34567</b></div>
+          <p><strong>Where to find this number</strong>Look for the long number printed on your SIM card, or on the plastic card it was attached to. It is usually 15 digits. Enter the first 5 and the last 5. You can leave out the digits in the middle.</p>
+        </div>
+        <div class="imei-row">
+          <label>First 5 digits<input id="imeiFirst" inputmode="numeric" maxlength="5" placeholder="89012" autocomplete="off" aria-describedby="imeiPreview"></label>
+          <span class="mid" aria-hidden="true">·····</span>
+          <label>Last 5 digits<input id="imeiLast" inputmode="numeric" maxlength="5" placeholder="34567" autocomplete="off" aria-describedby="imeiPreview"></label>
+        </div>
+        <p class="imei-preview" id="imeiPreview">Your number will appear here as you type.</p>
+        <label>Phone number on this SIM<input id="msisdn" type="tel" inputmode="tel" placeholder="082 123 4567" maxlength="12"></label>
+      </div>
       <div class="bar" aria-live="polite"><span>Monthly amount due</span><span id="total">Select a package</span></div>
       <div class="row"><button type="button" class="btn alt back">Back</button><button class="btn">Continue</button></div>
     </form>
@@ -273,9 +307,9 @@ footer a{color:#fff}
 
     <div class="step" data-s="4">
       <div class="shead"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 6L9.5 17l-5-5"/></svg></span><h3>Payment received. You're getting connected.</h3></div>
-      <p>Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.</p>
+      <p id="receiptNote">Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.</p>
       <dl id="receipt"></dl>
-      <div class="row"><button type="button" class="btn alt" id="downloadReceipt">Download receipt</button><button type="button" class="btn alt" id="again">Order again</button><a class="btn" href="#track">View delivery progress</a></div>
+      <div class="row"><button type="button" class="btn alt" id="downloadReceipt">Download receipt</button><button type="button" class="btn alt" id="again">Order again</button><a class="btn" id="trackBtn" href="#track">View delivery progress</a></div>
     </div>
 
     <div class="step" data-s="track">
@@ -442,6 +476,10 @@ function redeem(k){
     email: val('email') || '',
     package: oorder.speed,
     address: oorder.address,
+    existing: !!oorder.existing,
+    network: oorder.network||'',
+    imei: oorder.imei||'',
+    msisdn: oorder.msisdn||'',
     submitted_at: new Date().toISOString(),
     user_agent: navigator.userAgent
   };
@@ -480,35 +518,59 @@ let interrupted=false, hasInterrupted=false;
 
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.at&&Array.isArray(s.rows))lock=s}catch{}
 
+let mode='router';
 $('#cards').innerHTML=PLANS.map(([s,p,t],i)=>`<article class="card${i===1?' big':''}">
 <div class="speed">${s}</div><h3>Unlimited data</h3><div class="price"><b>R${p}</b> per month</div>
 <ul class="tick"><li>${s} unlimited data per SIM</li><li>No calls or SMS - pure data, built for speed</li><li>No throttling, no thresholds</li><li>Free 5G router</li><li>2 complimentary SIM cards</li><li>Delivery in 24 hours</li><li>R10 per minute downtime refund</li><li>1GB file in about ${t} seconds at package speed</li></ul>
-<button class="btn" data-plan="${i}">Choose ${s}</button></article>`).join('');
+<button class="btn" data-plan="${i}">Choose ${s}</button></article>`).join('')
++`<article class="card"><div class="speed">Your SIM</div><h3>Activate on your current SIM</h3><div class="price"><b>Same packages</b></div>
+<ul class="tick"><li>Activate an unlimited bundle on your current SIM card</li><li>Becomes active in 15 minutes from purchase</li><li>Vodacom, Cell C, Telkom and MTN only</li><li>Needs your SIM IMEI and phone number</li><li>No router and no delivery</li></ul>
+<button class="btn" id="chooseExisting" type="button">Activate on my SIM</button></article>`;
 $('#plans').innerHTML=PLANS.map(([s,p],i)=>`<label class="choice"><input type="radio" name="plan" value="${i}" required><span><b>${s} unlimited</b><br>R${p} per month</span></label>`).join('');
 
 const val=id=>$('#'+id).value.trim();
 function order(){
   const r=$('[name=plan]:checked'), extra=Math.max(0,parseInt(val('extra'),10)||0), [speed,price]=r?PLANS[r.value]:['',0];
   const base=r?price+1:0;
-  return {speed,extra,base,total:base+extra*SIM_DUE,address:['unit','street','suburb','city','province','code'].map(val).filter(Boolean).join(', ')};
+  const existing=mode==='existing';
+  const first=val('imeiFirst').replace(/\D/g,''), last=val('imeiLast').replace(/\D/g,'');
+  const imei=first&&last?first+' ····· '+last:'';
+  return {speed,extra,base,total:existing?base:base+extra*SIM_DUE,address:existing?'':['unit','street','suburb','city','province','code'].map(val).filter(Boolean).join(', '),existing,network:val('network'),imei,imeiOk:first.length===5&&last.length===5,msisdn:val('msisdn')};
 }
 renderPay();
 function rows(el,list){el.replaceChildren(...list.flatMap(([k,v])=>['dt','dd'].map((t,i)=>Object.assign(document.createElement(t),{textContent:i?v:k}))))}
 function lines(o){
+  if(o.existing) return [['Full name',val('name')],['Email address',val('email')],['Option','Activate unlimited bundle on your current SIM'],
+    ['Package',`${o.speed} unlimited data, R${o.base} per month`],['Network',o.network],['SIM number',o.imei],['Phone number',o.msisdn],
+    ['Activation','Active in 15 minutes from purchase'],['Monthly fee',`R${o.total} per month`]];
   return [['Full name',val('name')],['Email address',val('email')],['Package',`${o.speed} unlimited data, R${o.base} per month`],
     ['Included','Free 5G router with SIM card, 2 complimentary SIM cards (unlimited data, no calls or SMS)'],['Additional SIM cards',`${o.extra} x R${SIM_DUE} = R${o.extra*SIM_DUE} per month`],
     ['Delivery address',o.address],...(val('notes')?[['Delivery instructions',val('notes')]]:[]),
     ...(point?[['Map pin',`${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`]]:[]),['Monthly fee',`R${o.total} per month`]];
 }
+function setMode(m){
+  mode=m;
+  const existing=m==='existing';
+  $('#existingFields').hidden=!existing;
+  $('#routerExtras').hidden=existing;
+  ['network','imeiFirst','imeiLast','msisdn'].forEach(id=>{$('#'+id).required=existing});
+  $$('.steps li')[1].lastChild.textContent=existing?'SIM':'Package';
+  $$('.steps li')[2].style.display=existing?'none':'';
+  document.querySelector('[data-s="1"] h3').textContent=existing?'Your current SIM':'Your package';
+  update();
+}
 function update(){
   const o=order();
-  $('#sims').innerHTML='<svg viewBox="0 0 60 80"><use href="#sim"/></svg>'.repeat(Math.min(o.extra+3,33));
+  if($('#sims')) $('#sims').innerHTML='<svg viewBox="0 0 60 80"><use href="#sim"/></svg>'.repeat(Math.min(o.extra+3,33));
   $('#total').textContent=o.speed?`R${o.total}`:'Select a package';
+  if($('#imeiPreview')) $('#imeiPreview').textContent=o.existing&&o.imei?o.imei:(o.existing?'Your number will appear here as you type.':'');
 }
 $('#plans').onchange=update; $('#extra').oninput=update;
 $('#more').onclick=()=>{$('#extra').value=order().extra+1;update()};
 $('#less').onclick=()=>{$('#extra').value=Math.max(0,order().extra-1);update()};
-$$('[data-plan]').forEach(b=>b.onclick=()=>{$(`[name=plan][value="${b.dataset.plan}"]`).checked=true;update();location.hash='details'});
+$$('[data-plan]').forEach(b=>b.onclick=()=>{setMode('router');$(`[name=plan][value="${b.dataset.plan}"]`).checked=true;update();location.hash='details'});
+$('#chooseExisting').onclick=()=>{setMode('existing');location.hash='details'};
+['imeiFirst','imeiLast'].forEach(id=>$('#'+id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5);update()}));
 
 const dim=document.querySelectorAll('header,main,footer,.wa');
 function openModal(){document.body.classList.add('order-open');dim.forEach(e=>e.toggleAttribute('inert',true))}
@@ -526,7 +588,7 @@ function view(id){
   clearInterval(ticker);
   if(id===2)initMap();
   if(id===3){const o=order();rows($('#summary'),[...lines(o),['Due now',`R${o.total}`]]);renderPay();}
-  if(id===4)rows($('#receipt'),lock.rows);
+  if(id===4){rows($('#receipt'),lock.rows);const ex=!!(lock&&lock.existing);$('#receiptNote').textContent=ex?'Your unlimited bundle becomes active in 15 minutes from purchase.':'Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.';$('#trackBtn').style.display=ex?'none':'';}
   if(id==='track'){track();ticker=setInterval(track,1000)}
 }
 function route(){
@@ -539,7 +601,7 @@ function route(){
   openModal();
   let n=NAMES.indexOf(h);
   const forms=$$('form.step');
-  for(let i=0;i<n;i++)if(!forms[i].checkValidity()){n=i;set(NAMES[i]);break}
+  for(let i=0;i<n;i++){if(mode==='existing'&&i===2)continue;if(!forms[i].checkValidity()){n=i;set(NAMES[i]);break}}
   view(n);
 }
 
@@ -628,6 +690,7 @@ $$('form.step').forEach(f=>f.onsubmit=async e=>{
   e.preventDefault();
   const s=+f.dataset.s;
   if(location.hash!=='#'+NAMES[s])history.replaceState(null,'','#'+NAMES[s]);
+  if(s===1&&mode==='existing'){const o=order();if(!o.network||!o.imeiOk||o.msisdn.replace(/\D/g,'').length!==10){alert('Select your network, enter the first and last 5 digits of the number on your SIM, and a 10-digit phone number.');return}location.hash='payment';return}
   if(s<3){location.hash=NAMES[s+1];return}
   if(busy)return;
   // Payment is handled by the redeem buttons inside the methods
@@ -703,7 +766,7 @@ function editPaymentDetails(){
 function finishPayment(o, oorder){
   busy = false;
   const at=Date.now();
-  lock={at,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(oorder),['Paid','R'+oorder.total],['Payment method',o.n]]};
+  lock={at,existing:!!oorder.existing,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(oorder),['Paid','R'+oorder.total],['Payment method',o.n]]};
   try{localStorage.setItem(KEY,JSON.stringify(lock));}catch{}
   history.replaceState(null,'','#receipt'); route();
 }
