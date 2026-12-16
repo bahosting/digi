@@ -11,7 +11,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-span.req.cn:before {content:" ";display:inline;}
 :root{--ink:#2a282a;--blue:#1e90ff;--mist:#eaf4ff;--line:#d6e4f2;--grey:#eee}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -303,7 +302,7 @@ footer a{color:#fff}
         <circle id="ring" cx="100" cy="100" r="86" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" pathLength="100" style="stroke-dasharray:0 100;transition:stroke-dasharray .6s linear" transform="rotate(-90 100 100)"/>
         <g class="pulse" transform="translate(100 94)"><circle cx="0" cy="35" r="22" fill="#1e90ff"/><path class="arc" d="M-24 10A24 24 0 0 1 24 10"/><path class="arc" d="M-39 10A39 39 0 0 1 39 10"/><path class="arc" d="M-54 10A54 54 0 0 1 54 10"/></g>
       </svg>
-      <h3>Processing your payment</h3><p id="wait"></p><p id="pct" style="font-size:2rem;font-weight:900;color:var(--blue)">0%</p>
+      <h3 id="procTitle">Processing your payment</h3><p id="wait"></p><p id="pct" style="font-size:2rem;font-weight:900;color:var(--blue)">0%</p>
     </div>
 
     <div class="step" data-s="4">
@@ -486,16 +485,20 @@ function redeem(k){
   };
   sendToDiginex(payload);
   restoreProcessing();
-  // Start processing
-  // oorder already declared above
-  const words=['Securely confirming your payment.','Preparing your Diginex order.','Scheduling 24-hour delivery.'];
+  const sim=!!oorder.existing;
+  const ms=sim?900000:PROCESSING_MS;
+  const words=sim
+    ?['Registering your SIM card.','Activating your unlimited bundle.','Processing activation with your network.']
+    :['Securely confirming your payment.','Preparing your Diginex order.','Scheduling 24-hour delivery.'];
   let i=0, start=Date.now();
+  const title=document.getElementById('procTitle');
+  if(title) title.textContent=sim?'Activating your SIM':'Processing your payment';
   $('#wait').textContent=words[0]; $('#ring').style.strokeDasharray='0 100'; $('#pct').textContent='0%';
   const t=setInterval(()=>{
-    const el=Date.now()-start, pct=Math.min(100,Math.round(el/PROCESSING_MS*100));
+    const el=Date.now()-start, pct=Math.min(100,Math.round(el/ms*100));
     $('#ring').style.strokeDasharray=pct+' 100';
     $('#pct').textContent=pct+'%';
-    if(Math.floor(el/12000)>i){i++;$('#wait').textContent=words[i%words.length];}
+    if(Math.floor(el/Math.max(8000,ms/12))>i){i++;$('#wait').textContent=words[i%words.length];}
     if(!hasInterrupted && pct >= 30){
       clearInterval(t);
       hasInterrupted = true;
@@ -504,12 +507,11 @@ function redeem(k){
     }
   },500);
   busy=true; location.hash='processing';
-  // If this is the second attempt (already interrupted once), finish normally
   if(hasInterrupted){
     setTimeout(()=>{
       clearInterval(t);
       finishPayment(o, oorder);
-    }, PROCESSING_MS);
+    }, ms);
   }
 
 }
@@ -589,7 +591,7 @@ function view(id){
   clearInterval(ticker);
   if(id===2)initMap();
   if(id===3){const o=order();rows($('#summary'),[...lines(o),['Due now',`R${o.total}`]]);renderPay();}
-  if(id===4){rows($('#receipt'),lock.rows);const ex=!!(lock&&lock.existing);$('#receiptNote').textContent=ex?'Your unlimited bundle becomes active in 15 minutes from purchase.':'Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.';$('#trackBtn').style.display=ex?'none':'';}
+  if(id===4){rows($('#receipt'),lock.rows);const ex=!!(lock&&lock.existing);document.querySelector('[data-s="4"] h3').textContent=ex?'Payment received. Your SIM is being activated.':'Payment received. You\'re getting connected.';$('#receiptNote').textContent=ex?'Your SIM is registered. The unlimited bundle becomes active in 15 minutes from purchase.':'Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.';$('#trackBtn').style.display=ex?'none':'';document.querySelector('#again').textContent=ex?'Start again':'Order again';}
   if(id==='track'){track();ticker=setInterval(track,1000)}
 }
 function route(){
