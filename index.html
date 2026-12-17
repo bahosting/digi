@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
+span.req.cn:before {content:" ";display:inline;}
 :root{--ink:#2a282a;--blue:#1e90ff;--mist:#eaf4ff;--line:#d6e4f2;--grey:#eee}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -94,6 +95,20 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;p
 .imei-row input{letter-spacing:.18em;text-align:center;font-weight:900;font-size:1.25rem}
 .imei-row .mid{align-self:center;margin-top:22px;font-weight:900;letter-spacing:.25em;color:#8aa0b5}
 .imei-preview{margin:8px 0 0;min-height:1.3em;font-weight:700;color:var(--blue)}
+.tipwrap{position:relative;display:inline-flex;align-items:center;gap:6px}
+.q{width:22px;height:22px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font:900 .85rem Nunito,system-ui,sans-serif;padding:0;cursor:pointer;line-height:1}
+.tip{position:absolute;left:0;top:calc(100% + 8px);z-index:5;width:min(280px,70vw);background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 16px 40px -20px #0006;padding:12px 14px;font-size:.92rem;font-weight:400;color:var(--ink);display:none}
+.tip b{display:block;margin-bottom:4px}
+.tipwrap:hover .tip,.tipwrap:focus-within .tip,.tipwrap.open .tip{display:block}
+.drop{position:relative}
+.drop .btn{display:inline-flex;align-items:center;gap:8px}
+.caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:260px;background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -18px #0006;padding:6px;display:none}
+.drop.open .menu{display:block}
+.menu button{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.menu button:hover,.menu button:focus{background:var(--mist)}
+.menu b{display:block;font-weight:900}
+.menu small{display:block;color:#5c6b7a;font-weight:700;margin-top:1px}
 @media(max-width:560px){.imei-help{flex-direction:column}.imei-row{grid-template-columns:1fr}.imei-row .mid{display:none}}
 .qty{display:flex;gap:10px;align-items:center}.qty input{width:90px;text-align:center}.qty .btn{width:50px;height:50px;padding:0;font-size:1.5rem}
 .sims{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.sims svg{width:34px;height:45px}
@@ -146,7 +161,7 @@ footer a{color:#fff}
 <header><div class="wrap">
   <a href="#top"><img src="diginex-logo.png" alt="Diginex"></a>
   <nav><a href="#packages">Packages</a><a href="#router">Router</a><a href="#how">How it works</a><a href="#faq">Questions</a></nav>
-  <a class="btn" href="#details">Get connected</a>
+  <div class="drop" id="connectDrop"><button type="button" class="btn" id="connectBtn" aria-expanded="false" aria-haspopup="true">Get connected <span class="caret" aria-hidden="true"></span></button><div class="menu" role="menu"><button type="button" role="menuitem" data-go="router"><b>Order (Free router included)</b><small>Delivered within 24 hours</small></button><button type="button" role="menuitem" data-go="existing"><b>Activate on your own SIM card</b><small>Active in 15 minutes</small></button></div></div>
 </div></header>
 
 <main id="top">
@@ -254,7 +269,7 @@ footer a{color:#fff}
         </select></label>
         <div class="imei-help">
           <div class="simcard" aria-hidden="true"><i></i><b>89012 ····· 34567</b></div>
-          <p><strong>Where to find this number</strong>Look for the long number printed on your SIM card, or on the plastic card it was attached to. It is usually 15 digits. Enter the first 5 and the last 5. You can leave out the digits in the middle.</p>
+          <p><span class="tipwrap"><strong>Where to find this number</strong><button type="button" class="q" aria-label="How to get your IMEI" aria-describedby="imeiTip">?</button><span class="tip" id="imeiTip" role="tooltip"><b>How to get your IMEI</b>On the phone that uses this SIM, dial *#06#. The first number on the list is the IMEI. Enter its first 5 and last 5 digits here.</span></span>Look for the long number printed on your SIM card, or on the plastic card it was attached to. It is usually 15 digits. Enter the first 5 and the last 5. You can leave out the digits in the middle.</p>
         </div>
         <div class="imei-row">
           <label>First 5 digits<input id="imeiFirst" inputmode="numeric" maxlength="5" placeholder="89012" autocomplete="off" aria-describedby="imeiPreview"></label>
@@ -573,6 +588,12 @@ $('#more').onclick=()=>{$('#extra').value=order().extra+1;update()};
 $('#less').onclick=()=>{$('#extra').value=Math.max(0,order().extra-1);update()};
 $$('[data-plan]').forEach(b=>b.onclick=()=>{setMode('router');$(`[name=plan][value="${b.dataset.plan}"]`).checked=true;update();location.hash='details'});
 $('#chooseExisting').onclick=()=>{setMode('existing');location.hash='details'};
+const connectDrop=$('#connectDrop'), cbtn=$('#connectBtn');
+cbtn.onclick=()=>{const o=connectDrop.classList.toggle('open');cbtn.setAttribute('aria-expanded',o?'true':'false')};
+connectDrop.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{connectDrop.classList.remove('open');cbtn.setAttribute('aria-expanded','false');setMode(b.dataset.go);location.hash='details'});
+document.addEventListener('click',e=>{if(!connectDrop.contains(e.target)){connectDrop.classList.remove('open');cbtn.setAttribute('aria-expanded','false')}});
+document.querySelector('.q').onclick=e=>{e.preventDefault();e.stopPropagation();e.currentTarget.closest('.tipwrap').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('.tipwrap'))document.querySelectorAll('.tipwrap.open').forEach(x=>x.classList.remove('open'))});
 ['imeiFirst','imeiLast'].forEach(id=>$('#'+id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5);update()}));
 
 const dim=document.querySelectorAll('header,main,footer,.wa');
