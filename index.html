@@ -153,9 +153,10 @@ dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight
 .pt small{font-weight:400;color:#666;font-size:.85rem}
 .stp{display:flex;gap:6px;list-style:none;margin:14px 0 4px;padding:0}.stp li{flex:1;font-size:12px;font-weight:600;color:#9aa0a6;border-top:3px solid var(--line);padding-top:6px;transition:.2s}.stp li.on{color:var(--ink);border-color:var(--blue)}.stp li.ok{color:var(--blue);border-color:var(--blue)}.stp li.ok:before{content:"\2713\00a0"}
 .pin{
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
+  display:grid;
+  grid-template-columns:repeat(2, auto);
+  gap:14px 20px;
+  justify-content:start;
   max-width:100%;
 }
 .pg2{
@@ -163,9 +164,9 @@ dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight
   gap:6px;
 }
 .pg2 input{
-  width:42px;
-  min-width:42px;
-  height:48px;
+  width:40px;
+  min-width:40px;
+  height:46px;
   text-align:center;
   font-size:18px;
   font-weight:700;
@@ -178,8 +179,17 @@ dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight
   flex:none;
 }
 .pg2 input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1e90ff26}
-@media(max-width:560px){
-  .pg2 input{width:36px;min-width:36px;height:44px;font-size:16px}
+
+/* OTT (3 groups) stays on one line */
+.pin[data-len="12"]{
+  grid-template-columns:repeat(3, auto);
+}
+/* 1Voucher (4 groups) = clean 2x2 */
+.pin[data-len="16"]{
+  grid-template-columns:repeat(2, auto);
+}
+@media(max-width:480px){
+  .pg2 input{width:34px;min-width:34px;height:42px;font-size:16px}
 }
 .rd .sum{display:flex;justify-content:space-between;margin:16px 0;font-weight:700}
 .rd .err{color:#b42327;min-height:1.2em;margin:6px 0}
