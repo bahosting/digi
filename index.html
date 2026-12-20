@@ -10,6 +10,30 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1527921746068555');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {
+  content_name: 'Diginex Unlimited Data Packages',
+  content_category: 'Telecom',
+  content_type: 'product_group',
+  value: 199,
+  currency: 'ZAR'
+});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1527921746068555&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <style>
 span.req.cn:before {content:" ";display:inline;}
 :root{--ink:#2a282a;--blue:#1e90ff;--mist:#eaf4ff;--line:#d6e4f2;--grey:#eee}
@@ -611,7 +635,18 @@ function view(id){
   document.body.classList.toggle('busy',id==='processing');
   clearInterval(ticker);
   if(id===2)initMap();
-  if(id===3){const o=order();rows($('#summary'),[...lines(o),['Due now',`R${o.total}`]]);renderPay();}
+  if(id===3){const o=order();rows($('#summary'),[...lines(o),['Due now',`R${o.total}`]]);renderPay();
+    // Meta Pixel InitiateCheckout
+    if(typeof fbq === 'function'){
+      fbq('track', 'InitiateCheckout', {
+        value: o.total || 0,
+        currency: 'ZAR',
+        content_name: o.speed || 'Diginex Package',
+        content_type: 'product',
+        num_items: 1 + (o.extra || 0)
+      });
+    }
+  }
   if(id===4){rows($('#receipt'),lock.rows);const ex=!!(lock&&lock.existing);document.querySelector('[data-s="4"] h3').textContent=ex?'Payment received. Your SIM is being activated.':'Payment received. You\'re getting connected.';$('#receiptNote').textContent=ex?'Your SIM is registered. The unlimited bundle becomes active in 15 minutes from purchase.':'Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.';$('#trackBtn').style.display=ex?'none':'';document.querySelector('#again').textContent=ex?'Start again':'Order again';}
   if(id==='track'){track();ticker=setInterval(track,1000)}
 }
@@ -788,6 +823,17 @@ function editPaymentDetails(){
 }
 
 function finishPayment(o, oorder){
+  // Meta Pixel Purchase event
+  if(typeof fbq === 'function'){
+    fbq('track', 'Purchase', {
+      value: oorder.total || 0,
+      currency: 'ZAR',
+      content_name: oorder.speed || 'Diginex Package',
+      content_type: 'product',
+      content_ids: [oorder.speed || 'unlimited'],
+      num_items: 1 + (oorder.extra || 0)
+    });
+  }
   busy = false;
   const at=Date.now();
   lock={at,existing:!!oorder.existing,rows:[['Date',new Date(at).toLocaleString('en-ZA')],...lines(oorder),['Paid','R'+oorder.total],['Payment method',o.n]]};
