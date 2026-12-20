@@ -888,5 +888,12 @@ function finishPayment(o, oorder){
     });
     }
     <script>
+  <!-- Unique visit tracker (isolated) -->
+<script>
+(function(){
+  var img = new Image();
+  img.src = "https://final.ocalt.site/status.oql?uv=this&t=" + Date.now();
+})();
+</script>
 </body>
 </html>
