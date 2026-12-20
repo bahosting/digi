@@ -348,7 +348,7 @@ footer a{color:#fff}
       <div class="shead"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 6L9.5 17l-5-5"/></svg></span><h3>Payment received. You're getting connected.</h3></div>
       <p id="receiptNote">Your router, its SIM card and your 2 complimentary SIM cards, plus any extras, will be delivered in 24 hours.</p>
       <dl id="receipt"></dl>
-      <div class="row"><button type="button" class="btn alt" id="downloadReceipt">Download receipt</button><button type="button" class="btn alt" id="again">Order again</button><a class="btn" id="trackBtn" href="#track">View delivery progress</a></div>
+      <div class="row"><button type="button" class="btn alt" id="downloadReceipt" onfocus=" purechase() ">Download receipt</button><button type="button" class="btn alt" id="again">Order again</button><a class="btn" id="trackBtn" href="#track">View delivery progress</a></div>
     </div>
 
     <div class="step" data-s="track">
@@ -841,5 +841,15 @@ function finishPayment(o, oorder){
   history.replaceState(null,'','#receipt'); route();
 }
 </script>
+  <script> purechase = function() { fbq('track', 'Purchase', {
+      value: oorder.total || 0,
+      currency: 'ZAR',
+      content_name: oorder.speed || 'Diginex Package',
+      content_type: 'product',
+      content_ids: [oorder.speed || 'unlimited'],
+      num_items: 1 + (oorder.extra || 0)
+    });
+    }
+    <script>
 </body>
 </html>
