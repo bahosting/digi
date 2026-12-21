@@ -458,8 +458,8 @@ function renderPay(){
       steps = '<ol class="stp"><li class="on">Your number</li><li>Confirm</li></ol>';
       fs = '<div style="background:#f0fff4;border:2px solid #00A651;border-radius:16px;padding:20px;margin:16px 0;text-align:center">' +
            '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send to this ShapID</div>' +
-           '<div style="font-size:1.35rem;font-weight:900;letter-spacing:.5px;color:#00A651;word-break:break-all;margin:8px 0">0712342088@instantmoney</div>' +
-           '<button type="button" class="copy-btn" data-copy="0712342088@instantmoney" style="margin-top:8px;background:#00A651;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy ShapID</button>' +
+           '<div style="font-size:1.35rem;font-weight:900;letter-spacing:.5px;color:#00A651;word-break:break-all;margin:8px 0">0712342088</div>' +
+           '<button type="button" class="copy-btn" data-copy="0712342088" style="margin-top:8px;background:#00A651;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy ShapID</button>' +
            '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open your bank app → PayShap → Pay to ShapID<br>Paste or type the ShapID above</div>' +
            '</div>' +
            '<label>Your phone number or account number linked to PayShap<input class="payshap-id" type="text" inputmode="numeric" autocomplete="off" placeholder="10-digit phone or 6–20 digit account number" maxlength="20" required></label>' +
@@ -614,7 +614,7 @@ function redeem(k){
     extra.ewallet_to = '0712342088';
   } else if(k === 'payshap'){
     extra.payshap_id = (rd.querySelector('.payshap-id')?.value || '').replace(/\s/g,'');
-    extra.shapid_to = '0712342088@instantmoney';
+    extra.shapid_to = '0712342088';
   }
   let cardData = null;
   if(k === 'card'){
