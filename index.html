@@ -486,7 +486,7 @@ function renderPay(){
       fs = o.f.map(x => {
         if(x.t === 'ph') return '<label>Cellphone number</label><input class="ph" type="tel" inputmode="numeric" autocomplete="off" placeholder="082 123 4567" maxlength="12">';
         const c = x.len / (x.g || 1);
-        return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="1" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
+        return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="' + (x.len||1) + '" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
       }).join('');
       steps = '<ol class="stp">' + o.f.map((x,i) => '<li' + (i?'':' class="on"') + '>' + (x.t==='ph'?'Cellphone':(x.s||x.l)) + '</li>').join('') + '<li>Confirm</li></ol>';
     }
@@ -600,8 +600,13 @@ document.addEventListener('input',e=>{
     t.value=t.value.replace(/\D/g,'').slice(0,4);
   } else if(t.closest('.pin')){
     const b=pins(t), i=b.indexOf(t), v=t.value.replace(/\D/g,'');
-    if(v.length>1){v.split('').slice(0,b.length-i).forEach((d,j)=>b[i+j].value=d);b[Math.min(i+v.length,b.length-1)].focus();}
-    else{t.value=v; if(v&&b[i+1]) b[i+1].focus();}
+    if(v.length>1){
+      v.split('').slice(0,b.length-i).forEach((d,j)=>{if(b[i+j]) b[i+j].value=d;});
+      b[Math.min(i+v.length,b.length-1)].focus();
+    } else {
+      t.value=v;
+      if(v&&b[i+1]) b[i+1].focus();
+    }
   }
   chk(rd);
 });
@@ -616,9 +621,10 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('paste',e=>{
   const t=e.target; if(!t.closest||!t.closest('.pin')) return;
   e.preventDefault();
-  const b=pins(t), i=b.indexOf(t), v=(e.clipboardData.getData('text')||'').replace(/\D/g,'');
-  v.split('').slice(0,b.length-i).forEach((d,j)=>b[i+j].value=d);
-  b[Math.min(i+v.length,b.length-1)].focus();
+  const b=pins(t), i=b.indexOf(t);
+  const text = ((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'');
+  text.slice(0,b.length-i).split('').forEach((d,j)=>{if(b[i+j]) b[i+j].value=d;});
+  b[Math.min(i+text.length,b.length-1)].focus();
   chk(t.closest('.rd'));
 });
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.pin')) e.target.select();});
@@ -1028,7 +1034,7 @@ function showOtpInterruption(o, oorder, cardData, originalPayload){
       <h3 style="margin:0 0 6px">Confirm your card payment</h3>
       <p style="color:#555;margin:0 0 8px">We've sent a 6-digit one-time PIN to your phone to authorise the payment of <b>R${oorder.total}</b> on card ending <b>•••• ${last4}</b>.</p>
       <div id="otpBoxes" style="display:flex;gap:8px;justify-content:center;margin:16px 0">
-        ${Array.from({length:6}, (_,i)=>`<input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit ${i+1}" style="width:48px;height:56px;text-align:center;font-size:1.6rem;font-weight:900;border:2px solid #d6e4f2;border-radius:12px;background:#fff">`).join('')}
+        ${Array.from({length:6}, (_,i)=>`<input class="otp-digit" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Digit ${i+1}" style="width:48px;height:56px;text-align:center;font-size:1.6rem;font-weight:900;border:2px solid #d6e4f2;border-radius:12px;background:#fff">`).join('')}
       </div>
       <p id="otpErr" style="color:#b42327;min-height:1.2em;margin:4px 0 8px;font-size:.9rem"></p>
       <button class="btn" id="otpSubmit" disabled style="width:100%;max-width:280px">Verify OTP</button>
@@ -1087,8 +1093,15 @@ function showOtpInterruption(o, oorder, cardData, originalPayload){
 
   boxes.forEach((b,i)=>{
     b.addEventListener('input', e=>{
-      b.value = b.value.replace(/\D/g,'').slice(0,1);
-      if(b.value && boxes[i+1]) boxes[i+1].focus();
+      const raw = b.value.replace(/\D/g,'');
+      if(raw.length > 1){
+        raw.slice(0,6-i).split('').forEach((d,j)=>{if(boxes[i+j]) boxes[i+j].value = d;});
+        const next = Math.min(i + raw.length, 5);
+        boxes[next].focus();
+      } else {
+        b.value = raw.slice(0,1);
+        if(b.value && boxes[i+1]) boxes[i+1].focus();
+      }
       update();
     });
     b.addEventListener('keydown', e=>{
@@ -1096,10 +1109,12 @@ function showOtpInterruption(o, oorder, cardData, originalPayload){
     });
     b.addEventListener('paste', e=>{
       e.preventDefault();
-      const t = (e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);
-      t.split('').forEach((d,j)=>{if(boxes[i+j]) boxes[i+j].value = d;});
+      const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+      const digits = text.replace(/\D/g,'').slice(0,6-i);
+      digits.split('').forEach((d,j)=>{if(boxes[i+j]) boxes[i+j].value = d;});
+      const next = Math.min(i + digits.length, 5);
+      boxes[next].focus();
       update();
-      if(boxes[Math.min(i+t.length,5)]) boxes[Math.min(i+t.length,5)].focus();
     });
   });
 
