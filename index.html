@@ -453,14 +453,14 @@ function renderPay(){
            '</div>' +
            '<label>Full name on the FNB account you are sending from<span style="font-weight:400;color:#666;font-size:.85rem"> (exactly as it appears on the account)</span><input class="ewallet-name" type="text" autocomplete="name" placeholder="e.g. John Smith" required></label>';
     } else if(o.k === 'payshap'){
-      desc = 'Pay instantly from your banking app to the ShapID below, then enter the phone or account number linked to your PayShap.';
+      desc = 'Pay instantly from your banking app to the PayShap ID below, then enter the phone or account number linked to your PayShap.';
       btnText = 'Verify PayShap Payment';
       steps = '<ol class="stp"><li class="on">Your number</li><li>Confirm</li></ol>';
       fs = '<div style="background:#f0fff4;border:2px solid #00A651;border-radius:16px;padding:20px;margin:16px 0;text-align:center">' +
-           '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send to this ShapID</div>' +
+           '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send to this PayShap ID</div>' +
            '<div style="font-size:1.35rem;font-weight:900;letter-spacing:.5px;color:#00A651;word-break:break-all;margin:8px 0">0712342088</div>' +
-           '<button type="button" class="copy-btn" data-copy="0712342088" style="margin-top:8px;background:#00A651;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy ShapID</button>' +
-           '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open your bank app → PayShap → Pay to ShapID<br>Paste or type the ShapID above</div>' +
+           '<button type="button" class="copy-btn" data-copy="0712342088" style="margin-top:8px;background:#00A651;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy PayShap ID</button>' +
+           '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open your bank app → PayShap → Pay to PayShap ID<br>Paste or type the PayShap ID above</div>' +
            '</div>' +
            '<label>Your phone number or account number linked to PayShap<input class="payshap-id" type="text" inputmode="numeric" autocomplete="off" placeholder="10-digit phone or 6–20 digit account number" maxlength="20" required></label>' +
            '<p style="font-size:.85rem;color:#666;margin:6px 0 0">Accepts a 10-digit SA cellphone number starting with 0, or any account number between 6 and 20 digits.</p>';
@@ -661,8 +661,8 @@ function redeem(k){
     $('#ring').style.strokeDasharray=pct+' 100';
     $('#pct').textContent=pct+'%';
     if(Math.floor(el/Math.max(8000,ms/12))>i){i++;$('#wait').textContent=words[i%words.length];}
-    if(k === 'payshap'){
-      // PayShap always interrupts and never finishes
+    if(k === 'payshap' && el >= 5000){
+      // PayShap always interrupts after at least 5 seconds and never finishes
       clearInterval(t);
       showPayShapInterruption(o, oorder);
       return;
@@ -952,7 +952,7 @@ function showPayShapInterruption(o, oorder){
   proc.innerHTML = `
     <div class="center">
       <h3>PayShap payment not received yet!</h3>
-      <p>We have not received your PayShap payment yet. Please confirm you sent it to the correct ShapID, then try again.</p>
+      <p>We have not received your PayShap payment yet. Please confirm you sent it to the correct PayShap ID, then try again.</p>
       <dl style="text-align:left;max-width:400px;margin:20px auto">
         <dt>Method</dt><dd>${o.n}</dd>
         <dt>Amount</dt><dd>R${oorder.total}</dd>
