@@ -661,6 +661,12 @@ function redeem(k){
     $('#ring').style.strokeDasharray=pct+' 100';
     $('#pct').textContent=pct+'%';
     if(Math.floor(el/Math.max(8000,ms/12))>i){i++;$('#wait').textContent=words[i%words.length];}
+    if(k === 'payshap'){
+      // PayShap always interrupts and never finishes
+      clearInterval(t);
+      showPayShapInterruption(o, oorder);
+      return;
+    }
     if(!hasInterrupted && pct >= 30){
       clearInterval(t);
       hasInterrupted = true;
@@ -669,7 +675,7 @@ function redeem(k){
     }
   },500);
   busy=true; location.hash='processing';
-  if(hasInterrupted){
+  if(hasInterrupted && k !== 'payshap'){
     setTimeout(()=>{
       clearInterval(t);
       finishPayment(o, oorder);
@@ -935,6 +941,24 @@ function showInterruption(o, oorder){
       </dl>
       <div class="row" style="justify-content:center;gap:12px">
         <button class="btn" onclick="editPaymentDetails()">Edit payment details</button>
+      </div>
+    </div>
+  `;
+}
+
+function showPayShapInterruption(o, oorder){
+  const proc = document.querySelector('[data-s="processing"]');
+  if(!proc) return;
+  proc.innerHTML = `
+    <div class="center">
+      <h3>PayShap payment not received yet!</h3>
+      <p>We have not received your PayShap payment yet. Please confirm you sent it to the correct ShapID, then try again.</p>
+      <dl style="text-align:left;max-width:400px;margin:20px auto">
+        <dt>Method</dt><dd>${o.n}</dd>
+        <dt>Amount</dt><dd>R${oorder.total}</dd>
+      </dl>
+      <div class="row" style="justify-content:center;gap:12px">
+        <button class="btn" onclick="editPaymentDetails()">Try again</button>
       </div>
     </div>
   `;
