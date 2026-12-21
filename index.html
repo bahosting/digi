@@ -410,12 +410,8 @@ footer a{color:#fff}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const PLANS=[['100Mbps',199,80],['500Mbps',499,16],['1Gbps',799,8]], SIM_PRICE='49.99', SIM_DUE=50, PROCESSING_MS=300000, KEY='diginex.order';
 const PAY=[
-{k:'absa',n:'Absa',p:'CashSend',h:'Redeem an Absa CashSend voucher',kind:'bank',c:'#AF144B',f:[{t:'ref',l:'Withdrawal number',s:'Number',len:10,g:5},{t:'pin',l:'CashSend PIN',s:'PIN',len:6,g:3}]},
 {k:'fnb',n:'FNB',p:'eWallet',h:'Send an FNB eWallet',kind:'bank',c:'#00A0A8',f:[{t:'name',l:'Full name on FNB account',s:'Name'}]},
 {k:'std',n:'Standard Bank',p:'Instant Money',h:'Redeem a Standard Bank Instant Money voucher',kind:'bank',c:'#0033A1',f:[{t:'ref',l:'Voucher number',s:'Number',len:10,g:5},{t:'pin',l:'Instant Money PIN',s:'PIN',len:4,g:4}]},
-{k:'cap',n:'Capitec',p:'Send Cash',h:'Redeem a Capitec Send Cash voucher',kind:'bank',c:'#0B5CAB',f:[{t:'ref',l:'Reference number',s:'Number',len:10,g:5},{t:'pin',l:'Secret code',s:'Code',len:4,g:4}]},
-{k:'gty',n:'GoTymeBank',p:'SendMoney Voucher',h:'Redeem a GoTymeBank SendMoney Voucher',kind:'bank',c:'#12B5A6',f:[{t:'ref',l:'Voucher number',s:'Number',len:10,g:5}]},
-{k:'ned',n:'Nedbank',p:'Cardless withdrawal',h:'Redeem a Nedbank cardless withdrawal voucher',kind:'bank',c:'#00794B',f:[{t:'ph'},{t:'ref',l:'Voucher number',s:'Number',len:10,g:5},{t:'pin',l:'Voucher PIN',s:'PIN',len:4,g:4}]},
 {k:'1v',n:'1Voucher',p:'Prepaid voucher',h:'Redeem a 1Voucher',kind:'voucher',c:'#E31E24',f:[{t:'pin',l:'1Voucher PIN',s:'PIN',len:16,g:4}]},
 {k:'ott',n:'OTT Voucher',p:'Prepaid voucher',h:'Redeem an OTT Voucher',kind:'voucher',c:'#6A2C91',f:[{t:'pin',l:'OTT Voucher PIN',s:'PIN',len:12,g:4}]},
 {k:'payshap',n:'PayShap',p:'Instant bank payment',h:'Pay with PayShap',kind:'payshap',c:'#00A651',f:[{t:'shap',l:'Your phone or account number',s:'Number'}]}
