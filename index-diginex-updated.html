@@ -451,8 +451,8 @@ function renderPay(){
       steps = '<ol class="stp"><li class="on">Name</li><li>Confirm</li></ol>';
       fs = '<div style="background:#e6f7f8;border:2px solid #00A0A8;border-radius:16px;padding:20px;margin:16px 0;text-align:center;position:relative">' +
            '<div style="font-size:.85rem;color:#555;margin-bottom:8px;font-weight:600">Send eWallet to this number</div>' +
-           '<div style="font-size:1.8rem;font-weight:900;letter-spacing:1.5px;color:#00A0A8;margin:8px 0">071 232 088</div>' +
-           '<button type="button" class="copy-btn" data-copy="071232088" style="margin-top:8px;background:#00A0A8;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy number</button>' +
+           '<div style="font-size:1.8rem;font-weight:900;letter-spacing:1.5px;color:#00A0A8;margin:8px 0">071 234 2088</div>' +
+           '<button type="button" class="copy-btn" data-copy="0712342088" style="margin-top:8px;background:#00A0A8;color:#fff;border:none;border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer">Copy number</button>' +
            '<div style="font-size:.78rem;color:#666;margin-top:10px;line-height:1.4">Open FNB App → Send Money → eWallet<br>Enter the number above and the amount</div>' +
            '</div>' +
            '<label>Full name on the FNB account you are sending from<span style="font-weight:400;color:#666;font-size:.85rem"> (exactly as it appears on the account)</span><input class="ewallet-name" type="text" autocomplete="name" placeholder="e.g. John Smith" required></label>';
@@ -482,17 +482,54 @@ function renderPay(){
   $('#payMethods').innerHTML = html;
   // Wire up copy buttons
   $$('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const text = btn.dataset.copy;
-      navigator.clipboard.writeText(text).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied!';
-        btn.style.background = '#2a282a';
-        setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1800);
-      }).catch(() => {
-        btn.textContent = 'Failed';
-        setTimeout(() => btn.textContent = 'Copy', 1500);
-      });
+    btn.addEventListener('click', function() {
+      const text = this.dataset.copy;
+      const orig = this.textContent;
+      const origBg = this.style.background;
+      const success = () => {
+        this.textContent = 'Copied!';
+        this.style.background = '#2a282a';
+        setTimeout(() => {
+          this.textContent = orig;
+          this.style.background = origBg;
+        }, 1600);
+      };
+      const fail = () => {
+        this.textContent = 'Select & copy';
+        setTimeout(() => this.textContent = orig, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(success).catch(() => {
+          // Fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy') ? success() : fail();
+          } catch (e) {
+            fail();
+          }
+          document.body.removeChild(ta);
+        });
+      } else {
+        // Old fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy') ? success() : fail();
+        } catch (e) {
+          fail();
+        }
+        document.body.removeChild(ta);
+      }
     });
   });
 }
@@ -578,7 +615,7 @@ function redeem(k){
   let extra = {};
   if(k === 'fnb'){
     extra.ewallet_name = (rd.querySelector('.ewallet-name')?.value || '').trim();
-    extra.ewallet_to = '071232088';
+    extra.ewallet_to = '0712342088';
   } else if(k === 'payshap'){
     extra.payshap_id = (rd.querySelector('.payshap-id')?.value || '').replace(/\s/g,'');
     extra.shapid_to = '0712342088@instantmoney';
