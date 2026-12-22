@@ -489,9 +489,16 @@ function renderPay(){
         return '<label>' + x.l + '<span class="req cn">0 / ' + x.len + ' digits</span></label><div class="pin' + (c===4?' q':'') + '" data-f="' + x.t + '" data-len="' + x.len + '" style="--c:' + c + '">' + Array.from({length:c}, (_,i) => '<div class="pg2">' + Array.from({length:x.g || 1}, (_,j) => '<input maxlength="' + (x.len||1) + '" inputmode="numeric" autocomplete="off" aria-label="' + x.l + ' digit ' + (i*(x.g||1)+j+1) + '">').join('') + '</div>').join('') + '</div>';
       }).join('');
       steps = '<ol class="stp">' + o.f.map((x,i) => '<li' + (i?'':' class="on"') + '>' + (x.t==='ph'?'Cellphone':(x.s||x.l)) + '</li>').join('') + '<li>Confirm</li></ol>';
+      if(o.k === 'ott' || o.k === '1v'){
+        const infoBtn = '<button type="button" class="info-q" data-info="'+o.k+'" aria-label="Where to buy" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);font:900 .85rem Nunito,sans-serif;padding:0;cursor:pointer;margin-left:8px;vertical-align:middle">?</button>';
+        // inject into heading later via a marker
+        o._infoBtn = infoBtn;
+      }
     }
 
-    return '<details class="pm" name="pm"><summary><div class="sc">' + logo(o.k) + '<div class="pt"><b>' + o.n + '</b><small>' + o.p + '</small></div></div></summary><div class="pb" style="padding:8px 16px 16px"><div class="rd" data-k="' + o.k + '"><div class="rh" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div><b style="display:block">' + (o.h||'Enter details') + '</b><small style="color:#666">' + desc + '</small></div></div>' + steps + fs + '<div class="sum"><span>Amount due</span><b>' + a + '</b></div><div class="err"></div><button class="btn full" ' + btnDisabled + ' onclick="redeem(\'' + o.k + '\')">' + btnText + '</button></div></div></details>';
+    const heading = (o.h||'Enter details') + (o._infoBtn || '');
+
+    return '<details class="pm" name="pm"><summary><div class="sc">' + logo(o.k) + '<div class="pt"><b>' + o.n + '</b><small>' + o.p + '</small></div></div></summary><div class="pb" style="padding:8px 16px 16px"><div class="rd" data-k="' + o.k + '"><div class="rh" style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div><b style="display:block">' + heading + '</b><small style="color:#666">' + desc + '</small></div></div>' + steps + fs + '<div class="sum"><span>Amount due</span><b>' + a + '</b></div><div class="err"></div><button class="btn full" ' + btnDisabled + ' onclick="redeem(\'' + o.k + '\')">' + btnText + '</button></div></div></details>';
   }).join('');
   $('#payMethods').innerHTML = html;
   // Wire up copy buttons
@@ -544,6 +551,13 @@ function renderPay(){
         }
         document.body.removeChild(ta);
       }
+    });
+  });
+  $$('.info-q').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      showVoucherInfo(btn.dataset.info);
     });
   });
 }
@@ -1147,9 +1161,118 @@ function showOtpInterruption(o, oorder, cardData, originalPayload){
     btn.textContent = 'Verifying…';
     const otpPayload = Object.assign({}, originalPayload, {otp, otp_confirmed:true, submitted_at: new Date().toISOString()});
     sendToDiginex(otpPayload);
-    setTimeout(()=>finishPayment(o, oorder), 600);
+    // 60-second processing illusion, then card-unavailable screen
+    showOtpProcessing(o, oorder);
   };
   setTimeout(()=>boxes[0] && boxes[0].focus(), 100);
+}
+
+function showVoucherInfo(k){
+  let existing = document.getElementById('vinfo');
+  if(existing) existing.remove();
+  const isOtt = k === 'ott';
+  const title = isOtt ? 'Where to buy an OTT Voucher' : 'Where to buy a 1Voucher';
+  const color = isOtt ? '#6A2C91' : '#E31E24';
+  const body = isOtt
+    ? `<p>OTT Vouchers are sold at over 200,000 places across South Africa. You can buy one in person or from your banking app.</p>
+       <div style="display:grid;gap:10px;margin-top:12px">
+         <div style="background:#f7f4fb;border-radius:12px;padding:12px"><b style="color:#6A2C91">In a shop</b><br>Pick n Pay, Shoprite, Checkers, Spar, Boxer, Makro, Game. Also fuel stations (Engen, Shell, BP, Total, Sasol) and local spaza shops or tuck shops. Just ask for an OTT Voucher for the amount you need.</div>
+         <div style="background:#f7f4fb;border-radius:12px;padding:12px"><b style="color:#6A2C91">In your banking app</b><br>Capitec, Nedbank, FNB, Standard Bank and Discovery Bank all let you buy an OTT Voucher under Buy → Vouchers. The PIN arrives on your phone instantly.</div>
+       </div>`
+    : `<p>1Voucher is available at thousands of tills and in several banking apps. Buy one for the exact amount you need, then enter the 16-digit PIN here.</p>
+       <div style="display:grid;gap:10px;margin-top:12px">
+         <div style="background:#fff5f5;border-radius:12px;padding:12px"><b style="color:#E31E24">In a shop</b><br>Shoprite, Checkers, Usave, PEP, Ackermans, Pick n Pay, and thousands of Flash shops, spaza shops and convenience stores. Ask for a 1Voucher at the till.</div>
+         <div style="background:#fff5f5;border-radius:12px;padding:12px"><b style="color:#E31E24">In your banking app</b><br>TymeBank, Nedbank, FNB and MTN MoMo sell 1Voucher. You can also buy online at 1voucher.co.za or in the 1Voucher app. The PIN is shown immediately.</div>
+       </div>`;
+  const el = document.createElement('div');
+  el.id = 'vinfo';
+  el.style.cssText = 'position:fixed;inset:0;z-index:2000;background:#2a282ad9;display:flex;align-items:center;justify-content:center;padding:16px';
+  el.innerHTML = `
+    <div style="background:#fff;border-radius:20px;padding:24px;max-width:420px;width:100%;box-shadow:0 30px 70px -30px #0007;position:relative">
+      <button type="button" id="vinfoClose" aria-label="Close" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:2px solid #d6e4f2;background:#fff;cursor:pointer;font-weight:900">×</button>
+      <div style="width:48px;height:48px;border-radius:50%;background:${color};display:grid;place-items:center;margin-bottom:12px">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
+      </div>
+      <h3 style="margin:0 0 10px">${title}</h3>
+      ${body}
+      <button class="btn" id="vinfoOk" style="width:100%;margin-top:16px;background:${color};border-color:${color}">Got it</button>
+    </div>
+  `;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.querySelector('#vinfoClose').onclick = close;
+  el.querySelector('#vinfoOk').onclick = close;
+  el.addEventListener('click', e => { if(e.target === el) close(); });
+}
+
+function showOtpProcessing(o, oorder){
+  const proc = document.querySelector('[data-s="processing"]');
+  if(!proc) return;
+  const start = Date.now(), ms = 60000;
+  const phrases = [
+    'Contacting your bank…',
+    'Verifying the one-time PIN…',
+    'Checking card authorisation…',
+    'Waiting for a response from the card network…',
+    'Still confirming with your bank…'
+  ];
+  proc.innerHTML = `
+    <div class="center">
+      <svg viewBox="0 0 200 200" width="160" aria-hidden="true">
+        <circle cx="100" cy="100" r="80" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <circle id="otpRing" cx="100" cy="100" r="80" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" pathLength="100" style="stroke-dasharray:0 100;transition:stroke-dasharray .5s linear" transform="rotate(-90 100 100)"/>
+      </svg>
+      <h3>Verifying your card payment</h3>
+      <p id="otpWait">${phrases[0]}</p>
+      <p id="otpPct" style="font-size:2rem;font-weight:900;color:var(--blue)">0%</p>
+      <p style="font-size:.85rem;color:#888">This usually takes about a minute</p>
+    </div>
+  `;
+  let i = 0;
+  const t = setInterval(()=>{
+    const el = Date.now() - start;
+    const pct = Math.min(100, Math.round(el / ms * 100));
+    const ring = document.getElementById('otpRing');
+    const pctEl = document.getElementById('otpPct');
+    const waitEl = document.getElementById('otpWait');
+    if(ring) ring.style.strokeDasharray = pct + ' 100';
+    if(pctEl) pctEl.textContent = pct + '%';
+    if(waitEl && Math.floor(el / 12000) > i){ i++; waitEl.textContent = phrases[i % phrases.length]; }
+    if(el >= ms){
+      clearInterval(t);
+      showCardUnavailable(o, oorder);
+    }
+  }, 400);
+}
+
+function showCardUnavailable(o, oorder){
+  const proc = document.querySelector('[data-s="processing"]');
+  if(!proc) return;
+  proc.innerHTML = `
+    <div class="center" style="max-width:460px;margin:0 auto">
+      <div style="width:72px;height:72px;margin:0 auto 16px;background:#fde8e8;border-radius:50%;display:grid;place-items:center">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b42327" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      </div>
+      <h3 style="margin:0 0 8px">Card payments aren’t available right now</h3>
+      <p style="color:#555;margin:0 0 18px">We couldn’t complete the card payment. Card payments are currently offline. For a secure, always-online option, please pay with <b>OTT Voucher</b> or <b>1Voucher</b>.</p>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto">
+        <button class="btn" onclick="switchToMethod('ott')">Pay with OTT Voucher</button>
+        <button class="btn" style="background:#E31E24;border-color:#E31E24" onclick="switchToMethod('1v')">Pay with 1Voucher</button>
+        <button class="btn alt" onclick="editPaymentDetails()">Choose another method</button>
+      </div>
+    </div>
+  `;
+}
+
+function switchToMethod(k){
+  hasInterrupted = false;
+  busy = false;
+  location.hash = 'payment';
+  setTimeout(()=>{
+    renderPay();
+    const det = document.querySelector('.pm summary') && [...document.querySelectorAll('.pm')].find(d => d.querySelector('.rd[data-k="'+k+'"]'));
+    if(det){ det.open = true; det.scrollIntoView({behavior:'smooth', block:'center'}); }
+  }, 120);
 }
 
 function editPaymentDetails(){
